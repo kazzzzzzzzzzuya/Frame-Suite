@@ -22,18 +22,17 @@
     "helix": {
       "title": "HelixSR Manager",
       "repo": "PeroTuncay/DeckyHelixSRManager",
-      "tag": "v0.13.1",
-      "commit": "a08adf14464949b8695580df1c49ae4dcd8010f7"
+      "tag": "v0.13.2",
+      "commit": "c456336b8f0d047fc24324772b47c0c5b2324f5b"
     },
     "mako": {
       "title": "MAKO",
       "repo": "eugeniosegala/MAKO",
-      "tag": "plugin-v5.0.0",
+      "tag": "plugin-v5.5.0",
       "tag_prefix": "plugin-v",
-      "commit": "cc005eef00e26e1d9231725b66847ae31fd48763",
       "frontend_dir": "plugin",
       "release_zip": "MAKO-Decky-v{version}.zip",
-      "zip_sha256": "26188b2c1f7152292acf13c155987a29a4e32f27609b00584fa80064ff78f9ae",
+      "zip_sha256": "ef847cabed7effb96e7bb0707973996d3264856776702f6a4815d5d30092b2b7",
       "root_modules": [
         "shared_config.py",
         "shared_flatpak_runtimes.py"
@@ -54,7 +53,8 @@
           "python3",
           "scripts/check_generated_config.py"
         ]
-      ]
+      ],
+      "commit": "2d8997ff755befff183f84d6ffcc7d48466af393"
     }
   }
 }
