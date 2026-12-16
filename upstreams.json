@@ -28,11 +28,11 @@
     "mako": {
       "title": "MAKO",
       "repo": "eugeniosegala/MAKO",
-      "tag": "plugin-v5.5.0",
+      "tag": "plugin-v5.8.0",
       "tag_prefix": "plugin-v",
       "frontend_dir": "plugin",
       "release_zip": "MAKO-Decky-v{version}.zip",
-      "zip_sha256": "ef847cabed7effb96e7bb0707973996d3264856776702f6a4815d5d30092b2b7",
+      "zip_sha256": "2a99d7db4ac204a629ccf8518ff9bd997adfc52f2420193b7e5d64109830df26",
       "root_modules": [
         "shared_config.py",
         "shared_flatpak_runtimes.py"
@@ -54,7 +54,7 @@
           "scripts/check_generated_config.py"
         ]
       ],
-      "commit": "2d8997ff755befff183f84d6ffcc7d48466af393"
+      "commit": "e1ac1ca32bcefac8d673d85001439fd063a8319c"
     }
   }
 }
