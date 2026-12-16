@@ -4,14 +4,14 @@
     "lsfg": {
       "title": "Decky LSFG-VK",
       "repo": "xXJSONDeruloXx/decky-lsfg-vk",
-      "tag": "v0.14.4",
-      "commit": "e744826869cdf8711373a9a655e423fd8e79e654",
+      "tag": "v0.15.0",
       "prebuild": [
         [
           "bash",
           "scripts/build_i18n_json.sh"
         ]
-      ]
+      ],
+      "commit": "14871d940230b798ca6b14063b242bb087ef085b"
     },
     "optiscaler": {
       "title": "Decky Framegen",
