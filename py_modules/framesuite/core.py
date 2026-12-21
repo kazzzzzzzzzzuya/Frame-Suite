@@ -47,6 +47,7 @@ LSFG_RECHECK_S = 120.0
 TOOLBOX_GONE_S = 600.0        # the request file away this long (not just during a toolbox update): take back
 UPDATE_GRACE_S = 900
 UPDATE_TTL = 3 * 3600
+UPDATE_FAILED_TTL = 5 * 60   # a failed check (offline at start) is tried again much sooner
 MEASURE_KEEP = 12
 
 
@@ -414,8 +415,8 @@ class Suite(object):
         cap = self.ad.lsfg_base_cap(appid)
         if cap and self.ad.toolbox_cap(appid):
             out.append({"id": "two-limiters", "level": "warn",
-                        "text": "Two frame limiters: lsfg-vk's Base FPS cap (%d) and the Legion Go Toolbox's Smooth "
-                                "frame rate. Switch one off (LSFG-VK page, or the Toolbox's Power tab)." % cap})
+                        "text": "Two frame limiters: lsfg-vk's Base FPS cap (%d) and the Legion Go Toolbox's "
+                                "frame rate cap. Switch one off (LSFG-VK page, or the Toolbox's More tab)." % cap})
         if hx.get("ok") and hx.get("anticheat"):
             out.append({"id": "anticheat", "level": "warn",
                         "text": "This game ships anti-cheat (%s). Changed game files can get an account banned in "
@@ -1681,7 +1682,8 @@ class Suite(object):
 
     async def updates(self, force=False):
         cached = self.update_cache
-        if cached["result"] and not force and time.time() - cached["time"] < UPDATE_TTL:
+        if cached["result"] and not force and time.time() - cached["time"] < (
+                UPDATE_TTL if cached["result"]["ok"] else UPDATE_FAILED_TTL):
             return cached["result"]
         repo = self.lock.get("suite_repo") or ""
         if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):

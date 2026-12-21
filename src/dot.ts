@@ -30,7 +30,7 @@ export function dotCss(root: string): string {
 @font-face { font-family: "LgoDoto"; src: url(${DOTO}) format("woff2"); font-weight: 900; font-display: block; }
 ${root} { background: ${bg}; color: ${text}; }
 ${root} .dot-num, ${root} .dot-title { font-family: "LgoDoto", monospace; font-weight: 900; letter-spacing: 1px; }
-${root} .dot-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: ${mute}; }
+${root} .dot-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: ${mute}; }
 ${root} .dot-card { box-sizing: border-box; width: 100%; background: ${card}; border: 1px solid ${line}; border-radius: 20px; padding: 10px 14px; margin: 4px 0; }
 ${root} .dot-grid { background-image: radial-gradient(#2c2c2c 1px, transparent 1.2px); background-size: 9px 9px; }
 ${root} .DialogButton { background: transparent !important; border: 1px solid ${line2} !important; border-radius: 16px !important; color: ${text} !important; box-shadow: none !important; }
@@ -62,6 +62,7 @@ ${root} [class*="_SliderHandle_"] { background: ${text} !important; box-shadow: 
 ${root} [class*="_FieldDescription_"] { color: ${mute} !important; }
 ${root} .dot-red { color: ${red}; }
 ${root} .DialogButton.dot-pill.on { background: ${red} !important; border-color: ${red} !important; color: #fff !important; }
+${root} .DialogButton.dot-pill.on.gpfocus { border-color: ${text} !important; }
 ${root} .dot-switch { display: inline-block; position: relative; width: 44px; height: 24px; flex: none;
   box-sizing: border-box; border-radius: 12px; border: 1.5px solid ${line2}; background: transparent; }
 ${root} .dot-switch::after { content: ""; position: absolute; top: 3.5px; left: 4px; width: 14px; height: 14px;

@@ -74,9 +74,12 @@ export async function writeLaunchOptions(appId: string, options: string): Promis
 
 // Launch options are read, changed and written back in several places (a Boost change, MAKO's launcher
 // watcher). One at a time, so no writer puts back an older copy over another's change.
-let launchQueue: Promise<unknown> = Promise.resolve();
+// The queue lives on Steam's window: the Legion Go Toolbox writes launch options as well (its frame cap)
+// and uses the same one (launchOptions.ts there).
+const QUEUE_KEY = "__lgoLaunchOptionsQueue";
 export function launchOptionsExclusive<T>(fn: () => Promise<T>): Promise<T> {
-  const run = launchQueue.then(fn, fn);
-  launchQueue = run.catch(() => undefined);
+  const w = window as unknown as Record<string, Promise<unknown> | undefined>;
+  const run = Promise.resolve(w[QUEUE_KEY]).then(fn, fn);
+  w[QUEUE_KEY] = run.catch(() => undefined);
   return run;
 }

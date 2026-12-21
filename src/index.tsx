@@ -135,7 +135,7 @@ function Root({ upstream }: { upstream: Record<SubId, Upstream> }) {
   return (
     <Focusable
       noFocusRing
-      className={`fs-root${hidden && ours ? " fs-info-hidden" : ""}`}
+      className={`fs-root${ours ? " fs-own" : ""}${hidden && ours ? " fs-info-hidden" : ""}`}
       // R1 hides and shows the explanations on Frame Suite's own pages, as MAKO does on its own.
       // On the plugins' pages R1 stays theirs (lsfg-vk switches its tabs with it).
       onButtonDown={(evt: { detail?: { button?: number; is_repeat?: boolean }; stopPropagation?: () => void }) => {

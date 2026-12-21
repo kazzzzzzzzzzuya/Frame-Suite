@@ -26,9 +26,10 @@ export function Guide() {
       <PanelSection>
         <Header>1 · Set up once</Header>
         <InfoBox tone={ready ? "good" : "info"}>
-          {ready ? "Done. " : ""}Open Setup and choose "Set up everything that is missing". It installs MAKO's renderer,
-          lsfg-vk and OptiScaler. HelixSR is optional. lsfg-vk also needs Lossless Scaling from the Steam store; MAKO
-          does not.
+          {ready
+            ? "Done. Setup shows what is installed and adds the rest, such as HelixSR (optional). "
+            : "Open Setup and choose \"Set up everything that is missing\". It installs MAKO's renderer, lsfg-vk and OptiScaler. HelixSR is optional. "}
+          lsfg-vk also needs Lossless Scaling from the Steam store; MAKO does not.
         </InfoBox>
         <PanelSectionRow>
           <ButtonItem layout="below" onClick={() => nav.go("setup")}>Open Setup</ButtonItem>

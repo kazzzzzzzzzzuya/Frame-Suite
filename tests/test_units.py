@@ -1,8 +1,10 @@
+import asyncio
 import json
 import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 import support  # noqa: F401 - sets sys.path
 from framesuite import bridge, chip, core, ini, launchopts, live, toolbox
@@ -238,6 +240,33 @@ class Numbers(unittest.TestCase):
         self.assertFalse(core.is_shortcut("1091500"))
         self.assertTrue(core.is_shortcut("3221225472"))
         self.assertTrue(core.is_shortcut("-1073741824"))
+
+
+class UpdateCheck(unittest.TestCase):
+    def test_a_failed_check_is_kept_only_briefly(self):
+        s = core.Suite.__new__(core.Suite)
+        s.version, s.lock = "1.0.0", {"suite_repo": "a/b"}
+        s.update_cache = {"time": 0, "result": None}
+        calls = []
+
+        def fetch(_url):
+            calls.append(1)
+            if len(calls) == 1:
+                raise RuntimeError("offline")
+            return [{"tag_name": "v1.1.0", "assets": [{"name": "x.zip", "browser_download_url": "u"}]}]
+
+        def check():
+            return asyncio.run(s.updates())
+
+        with mock.patch.object(core, "_curl_json", fetch):
+            self.assertFalse(check()["ok"])
+            self.assertFalse(check()["ok"])
+            self.assertEqual(len(calls), 1)
+            s.update_cache["time"] -= core.UPDATE_FAILED_TTL + 1
+            self.assertTrue(check()["newer"])
+            s.update_cache["time"] -= core.UPDATE_FAILED_TTL + 1
+            check()
+            self.assertEqual(len(calls), 2)        # an answer is kept for hours
 
 
 if __name__ == "__main__":

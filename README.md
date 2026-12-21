@@ -111,7 +111,7 @@ Each game shows what is installed in it, and, while it runs, **what the game rea
 the FSR 4 upscaler, HelixSR, the lsfg-vk layer), read from the running process. The plugin also points out:
 
 - two frame generators on one game
-- two frame limiters (lsfg-vk's Base FPS cap and the Legion Go Toolbox's Smooth frame rate)
+- two frame limiters (lsfg-vk's Base FPS cap and the Legion Go Toolbox's frame rate cap)
 - launch settings another tool replaced, with a button that adds them again
 - a game update that restored the original files while the switch is still on
 
@@ -206,8 +206,8 @@ Each upstream's own test suite runs as part of the build too.
 
 The first page puts things in order of importance: the game, one **Frame generation** switch (Boost) with what
 it does in big numbers, a line when the Legion Go Toolbox asked for it, **Quality** and **Upscaler**
-as a few buttons, then closed sections: *Measure*, *Expert: the four plugins* (their tiles and every
-per-game setting) and *Help and clean up*.
+as a few buttons, then closed sections: *Measure*, *Expert: the four plugins* (their tiles and the
+remaining per-game settings) and *Help and clean up*.
 
 **Measure** counts only time with the menu closed, because MAKO pauses its frame generation while the
 Quick Access menu is open: press it, close the menu (B), stand still in a demanding scene; 20 seconds of
@@ -219,7 +219,7 @@ another mode turns it off again. Switch it off here by hand and it stays off unt
 A game with anti-cheat is left for you to boost by hand.
 
 The **Dot theme**, shared with the Legion Go Toolbox: true black, white and grey with one red accent,
-titles and readings in dot-matrix type, the plugins and pages as round outlined tiles on the first page,
+titles and readings in dot-matrix type, the plugins and pages as round outlined tiles under *Expert*,
 notes in outlined cards. Steam's own controls (switches, sliders, buttons, lists) take the same look on the
 four plugins' pages too; their own status colours stay as their authors made them. Explanations are hidden at first: **R1** shows and hides them on Frame
 Suite's own pages (on the plugins' pages R1 stays theirs). On the first page, *Settings for this game*,

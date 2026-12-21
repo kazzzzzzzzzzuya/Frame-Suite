@@ -20,8 +20,10 @@ export const RED = "#ff5a5f";
  *  controls there take the theme too. With "fs-info-hidden" the explanations go (R1). */
 export const STYLES = `
 ${dotCss(".fs-root")}
+/* Black down to the end of the menu, also under a short page (drawn only, no extra scrolling). */
+.fs-root.fs-own { box-shadow: 0 0 0 100vmax ${DOT.bg}; clip-path: inset(0 0 -100vmax 0); }
 .fs-root .fs-header { font-family: "LgoDoto", monospace; font-weight: 900; font-size: 20px; letter-spacing: 1px;
-  text-transform: uppercase; color: ${WHITE}; padding: 10px 4px 6px; margin: 4px 0 4px; }
+  text-transform: uppercase; color: ${WHITE}; padding: 10px 0 6px; margin: 4px 0 4px; }
 .fs-root .fs-info { display: flex; gap: 8px; align-items: flex-start; padding: 9px 12px; margin: 4px 0;
   border-radius: 18px; border: 1px solid ${DOT.line}; background: ${DOT.card};
   color: ${WHITE}; font-size: 12px; line-height: 1.4; white-space: pre-wrap; }
@@ -45,10 +47,11 @@ ${dotCss(".fs-root")}
 .fs-root .fs-hint span { background: #000; color: ${MUTED}; font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
   padding: 3px 10px; border-radius: 10px; border: 1px solid ${DOT.line}; }
 .fs-root .fs-hint b { border: 1px solid ${WHITE}; color: ${WHITE}; border-radius: 4px; padding: 0 4px; margin-right: 6px; font-size: 10px; }
-.fs-root .fs-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: ${MUTED}; margin: 10px 4px 2px; }
+.fs-root .fs-label { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: ${MUTED}; margin: 10px 0 2px; }
 .fs-root .DialogButton.fs-pill.on { background: ${DOT.red} !important; border-color: ${DOT.red} !important; color: #fff !important; }
+.fs-root .DialogButton.fs-pill.on.gpfocus { border-color: ${WHITE} !important; }
 .fs-root .fs-fold .DialogButton { border-style: dashed !important; border-radius: 20px !important; text-align: left; }
-.fs-root.fs-info-hidden .fs-info.help, .fs-root.fs-info-hidden [class*="FieldDescription"] { display: none !important; }
+.fs-root.fs-info-hidden [class*="FieldDescription"] { display: none !important; }
 `;
 
 const INFO_KEY = "frame-suite:info-hidden";
@@ -84,13 +87,16 @@ export function useInfoHidden(): boolean {
   return h;
 }
 
-/** A section title, centred, with a blue and white line under it. */
+/** A section title in dot-matrix type. */
 export function Header({ children }: { children: ReactNode }) {
   return <div className="fs-header">{children}</div>;
 }
 
 /** An explanation in a box. tone "help" boxes go with R1 (Hide info); the others stay. */
 export function InfoBox({ children, tone = "help" }: { children: ReactNode; tone?: "help" | "info" | "warn" | "error" | "good" }) {
+  // Not only out of sight: an empty row would still take the controller's focus.
+  const hidden = useInfoHidden();
+  if (tone === "help" && hidden) return null;
   return (
     <PanelSectionRow>
       <Field focusable bottomSeparator="none" padding="none" childrenLayout="below" childrenContainerWidth="max">

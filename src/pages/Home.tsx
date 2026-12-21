@@ -165,7 +165,7 @@ export function Home({ info }: { info: Info }) {
           return;
         }
       }
-      if (res.view) setView(res.view);
+      if (res.view && current.current === appid) setView(res.view);
       const lines = [...(res.done ?? []), ...(res.warnings ?? []).map((w) => `Note: ${w}`)];
       if (lines.length) toast(title, lines.join("\n"));
     } catch (e) {
@@ -177,8 +177,15 @@ export function Home({ info }: { info: Info }) {
 
   const option = async (key: string, value: unknown) => {
     if (!appid || busy) return;
-    const res = await setOption(appid, key, value, await launchOptions(appid));
-    if (res.view) setView(res.view);
+    let res;
+    try {
+      res = await setOption(appid, key, value, await launchOptions(appid));
+    } catch (e) {
+      toast("Settings", `Not saved: ${e}`);
+      return;
+    }
+    // Another game may have been picked (or started) meanwhile: its page keeps its own state.
+    if (res.view && current.current === appid) setView(res.view);
     if (!res.ok) toast("Settings", res.error ?? "Not saved.");
     else if (res.warnings?.length) toast("Settings", res.warnings.join("\n"));
   };
@@ -318,7 +325,7 @@ export function Home({ info }: { info: Info }) {
           {view.toolbox_boost?.requested && (
             <InfoBox tone={view.toolbox_boost.refused ? "warn" : "info"}>
               {view.toolbox_boost.refused
-                ? `Smoothest is chosen for this game in the Legion Go Toolbox, but Boost did not turn on: ${view.toolbox_boost.refused}`
+                ? `Smoothest is chosen for this game in the Legion Go Toolbox, but frame generation did not turn on: ${view.toolbox_boost.refused}`
                 : view.toolbox_boost.declined
                   ? "Smoothest is chosen for this game in the Legion Go Toolbox, but you switched frame generation off here. It stays off until the mode changes."
                   : on
@@ -329,6 +336,11 @@ export function Home({ info }: { info: Info }) {
           {(profile?.presets?.length ?? 0) > 1 && (route === "mako" || route === "lsfg") && (
             <>
               <div className="fs-label">Quality</div>
+              <InfoBox>
+                {route === "mako"
+                  ? "Battery also turns on MAKO's Ultra Performance (lighter, slightly softer)."
+                  : "Quality tracks motion more finely; Battery costs the least."}
+              </InfoBox>
               <Pills
                 options={(profile?.presets ?? []).map((p) => ({ id: p.id, label: p.label }))}
                 value={view.options.preset}
@@ -462,7 +474,7 @@ export function Home({ info }: { info: Info }) {
             <PanelSectionRow>
               <DropdownItem
                 label="Method"
-                description={locked && on ? "Switch Boost off to change this." : undefined}
+                description={locked && on ? "Switch Frame generation off to change this." : undefined}
                 disabled={locked}
                 rgOptions={[
                   { data: "auto", label: `Automatic (${ROUTE_SHORT[view.plan.route]})` },
@@ -500,15 +512,6 @@ export function Home({ info }: { info: Info }) {
                     ]}
                     selectedOption={view.options.mako_max ?? 0}
                     onChange={(o) => option("mako_max", o.data || null)}
-                  />
-                </PanelSectionRow>
-                <PanelSectionRow>
-                  <DropdownItem
-                    label="Preset"
-                    description="Battery also turns on MAKO's Ultra Performance (lighter, slightly softer)."
-                    rgOptions={(profile?.presets ?? []).map((p) => ({ data: p.id, label: p.label }))}
-                    selectedOption={view.options.preset}
-                    onChange={(o) => option("preset", o.data)}
                   />
                 </PanelSectionRow>
                 <PanelSectionRow>
@@ -555,15 +558,6 @@ export function Home({ info }: { info: Info }) {
               <>
                 <PanelSectionRow>
                   <DropdownItem
-                    label="Preset"
-                    description="Quality tracks motion more finely; Battery costs the least."
-                    rgOptions={(profile?.presets ?? []).map((p) => ({ data: p.id, label: p.label }))}
-                    selectedOption={view.options.preset}
-                    onChange={(o) => option("preset", o.data)}
-                  />
-                </PanelSectionRow>
-                <PanelSectionRow>
-                  <DropdownItem
                     label="Frames"
                     rgOptions={[
                       { data: 0, label: "From the preset (2×)" },
@@ -584,7 +578,7 @@ export function Home({ info }: { info: Info }) {
                 <PanelSectionRow>
                   <DropdownItem
                     label="FSR 4 runtime"
-                    description={locked && on ? "Switch Boost off to change this." : "Turn on OptiScaler's FSR 4 watermark once to confirm it runs."}
+                    description={locked && on ? "Switch Frame generation off to change this." : "Turn on OptiScaler's FSR 4 watermark once to confirm it runs."}
                     disabled={locked}
                     rgOptions={info.variants.variants.map((v) => ({ data: v.id, label: v.label }))}
                     selectedOption={view.options.variant}
