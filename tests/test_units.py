@@ -242,6 +242,17 @@ class Numbers(unittest.TestCase):
         self.assertTrue(core.is_shortcut("-1073741824"))
 
 
+class PackageJson(unittest.TestCase):
+    def test_names_its_repository(self):
+        # DeckyHub matches an installed copy to its listing by this value.
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "package.json"), encoding="utf-8") as f:
+            pkg = json.load(f)
+        with open(os.path.join(root, "upstreams.json"), encoding="utf-8") as f:
+            repo = json.load(f)["suite_repo"]
+        self.assertEqual(pkg["repository"], "https://github.com/" + repo)
+
+
 class UpdateCheck(unittest.TestCase):
     def test_a_failed_check_is_kept_only_briefly(self):
         s = core.Suite.__new__(core.Suite)
