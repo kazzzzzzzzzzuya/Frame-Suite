@@ -15,7 +15,8 @@ with the system Python as a separate process:
 
     python3 fps_probe.py <appid>
 
-It then prints one line every half second: ``<fps> <frames>``. Running it
+It then prints one line every half second: ``<fps> <frames> <slowest fps>
+<every frame time in microseconds, comma separated>``. Running it
 in its own process keeps the measurement accurate while the plugin's
 interpreter is busy, and it needs nothing but the standard library.
 """
@@ -232,10 +233,13 @@ class Connection(object):
         self._send(_msg(self._private_id, 1, _string(name) + _string(value)))
         self.roundtrip()
 
-    def set_refresh_cycle(self, fps, internal=True):
+    def set_refresh_cycle(self, fps, internal=True, limit=False):
         """Switch the screen to the highest refresh rate that is a multiple
-        of `fps`, without gamescope's own frame limiter (0 clears)."""
-        flags = FLAG_ALLOW_REFRESH_SWITCHING | FLAG_ONLY_CHANGE_REFRESH_RATE
+        of `fps` (0 clears); with `limit` gamescope's own frame limiter also
+        releases the game's frames at that rate, on the screen's refreshes."""
+        flags = FLAG_ALLOW_REFRESH_SWITCHING
+        if not limit:
+            flags |= FLAG_ONLY_CHANGE_REFRESH_RATE
         if internal:
             flags |= FLAG_INTERNAL
         self._send(_msg(_CONTROL, _REQ_REFRESH, struct.pack("<II", int(fps), flags)))
@@ -279,8 +283,9 @@ def candidate_ids(app_id):
 
 def measure(app_id, emit, stopped, socket_paths=None, window=WINDOW_S,
             clock=time.monotonic, note=None):
-    """Follow one app until ``stopped()``; calls ``emit(fps, frames, low)``
-    once per window (fps is None while no frame arrived).
+    """Follow one app until ``stopped()``; calls ``emit(fps, frames, low,
+    times)`` once per window (fps is None while no frame arrived; ``times``
+    are the frame times in seconds).
 
     There can be more than one gamescope - streaming hosts such as
     Punktfunk run their own headless one next to SteamOS's. The game draws
@@ -330,6 +335,7 @@ def _measure(app_id, emit, stopped, socket_paths, window, clock, note, switched)
             frames = 0
             total = 0.0
             worst = 0.0
+            times = []
             last_frame = clock()
             window_end = clock() + window
             while not stopped():
@@ -347,12 +353,14 @@ def _measure(app_id, emit, stopped, socket_paths, window, clock, note, switched)
                         frames += 1
                         total += seconds
                         worst = max(worst, seconds)
+                        times.append(seconds)
                 if clock() >= window_end:
                     emit(frames / total if frames and total > 0 else None, frames,
-                         1.0 / worst if frames and worst > 0 else None)
+                         1.0 / worst if frames and worst > 0 else None, times)
                     frames = 0
                     total = 0.0
                     worst = 0.0
+                    times = []
                     window_end = clock() + window
                 if clock() - last_frame >= ROTATE_S and path not in switched:
                     # Likely a virtual (streamed) display: ask gamescope to
@@ -398,9 +406,11 @@ def main(argv):
     app_id = int(argv[1])
     parent = os.getppid()
 
-    def emit(fps, frames, low=None):
-        sys.stdout.write("%s %d %s\n" % ("-" if fps is None else "%.2f" % fps, frames,
-                                         "-" if low is None else "%.2f" % low))
+    def emit(fps, frames, low=None, times=()):
+        sys.stdout.write("%s %d %s %s\n" % (
+            "-" if fps is None else "%.2f" % fps, frames,
+            "-" if low is None else "%.2f" % low,
+            ",".join("%.1f" % (t * 1e6) for t in times) or "-"))
         sys.stdout.flush()
 
     def stopped():

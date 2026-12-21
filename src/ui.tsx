@@ -1,9 +1,9 @@
-import { ButtonItem, ConfirmModal, DialogButton, Field, Focusable, PanelSection, PanelSectionRow, showModal } from "@decky/ui";
+import { ButtonItem, ConfirmModal, DialogButton, Field, Focusable, PanelSection, PanelSectionRow, showModal, gamepadDialogClasses } from "@decky/ui";
 import { toaster } from "@decky/api";
 import { useEffect, useState, useRef } from "react";
 import type { ReactNode } from "react";
 
-import { DOT, dotCss } from "./dot";
+import { css, DOT, dotCss } from "./dot";
 
 // Dot theme (see dot.ts): black, white and grey, one red accent, dot-matrix titles.
 // The names stay for the callers: BLUE is now the white of marks, GREEN/AMBER/RED the note tones.
@@ -52,6 +52,7 @@ ${dotCss(".fs-root")}
 .fs-root .DialogButton.fs-pill.on.gpfocus { border-color: ${WHITE} !important; }
 .fs-root .fs-fold .DialogButton { border-style: dashed !important; border-radius: 20px !important; text-align: left; }
 .fs-root.fs-info-hidden [class*="FieldDescription"] { display: none !important; }
+${gamepadDialogClasses?.FieldDescription ? `.fs-root.fs-info-hidden ${css(gamepadDialogClasses.FieldDescription)} { display: none !important; }` : ""}
 `;
 
 const INFO_KEY = "frame-suite:info-hidden";

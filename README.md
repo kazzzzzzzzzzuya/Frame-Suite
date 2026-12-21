@@ -24,6 +24,8 @@ tested in CI (see [Tests](#tests)).
 
 ## Install
 
+Works with Decky Loader 3.3 and with 4.0, which Steam's newer clients need.
+
 1. Decky Loader → Settings → General → turn on **Developer mode**.
 2. Settings → Developer → **Install Plugin from ZIP File** → `frame-suite.zip` from the
    [latest release](../../releases/latest).
